@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Quest Board</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#1c2522">
+    <link rel="icon" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Quest Board">
+  </head>
+  <body>
+    <section class="auth-screen" id="lockScreen" aria-label="Locked">
+      <div class="auth-panel">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <path d="M24 5 40 13v11c0 10.4-6.6 16.3-16 19-9.4-2.7-16-8.6-16-19V13L24 5Z"></path>
+              <path d="M18 25.5 22 30l9-11"></path>
+            </svg>
+          </div>
+          <div>
+            <p class="eyebrow">Quest Board</p>
+            <h1 id="lockTitle">Set a lock PIN</h1>
+          </div>
+        </div>
+        <p class="muted" id="lockCopy">This is your private local productivity game. Set a PIN or password to keep your progress locked away from anyone else.</p>
+        <form id="lockForm" class="entry-form">
+          <label>
+            <span id="lockFieldLabel">PIN or password</span>
+            <input id="lockPin" type="password" autocomplete="current-password" minlength="4" required>
+          </label>
+          <button class="primary-button full" type="submit" id="lockButtonSubmit">Set PIN</button>
+          <p class="form-message" id="lockMessage" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <div class="app-shell hidden" id="appShell">
+      <aside class="sidebar" aria-label="Player dashboard">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <path d="M24 5 40 13v11c0 10.4-6.6 16.3-16 19-9.4-2.7-16-8.6-16-19V13L24 5Z"></path>
+              <path d="M18 25.5 22 30l9-11"></path>
+            </svg>
+          </div>
+          <div>
+            <p class="eyebrow">Quest Board</p>
+            <h1>Daily Wins</h1>
+          </div>
+        </div>
+
+        <section class="player-panel" aria-label="Player stats">
+          <div class="level-ring">
+            <span id="levelValue">1</span>
+            <small>Level</small>
+          </div>
+          <div class="player-stats">
+            <span id="lifetimeXpValue">0 XP</span>
+            <small id="nextLevelValue">100 XP to next</small>
+            <div class="meter" aria-hidden="true"><span id="xpMeter"></span></div>
+          </div>
+        </section>
+
+        <div class="stat-grid">
+          <article>
+            <span id="spendableXpValue">0</span>
+            <small>Wallet XP</small>
+          </article>
+          <article>
+            <span id="coinsValue">0</span>
+            <small>Coins</small>
+          </article>
+          <article>
+            <span id="streakValue">0</span>
+            <small>Streak</small>
+          </article>
+          <article>
+            <span id="focusScoreValue">0%</span>
+            <small>Focus</small>
+          </article>
+        </div>
+
+        <section class="boss-panel" aria-label="Weekly boss">
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">Weekly Boss</p>
+              <h2 id="bossName">The Drift</h2>
+            </div>
+            <span id="bossHpValue">0/0</span>
+          </div>
+          <p id="bossSubtitle" class="muted">Complete quests to drain HP.</p>
+          <div class="boss-track" aria-hidden="true"><span id="bossMeter"></span></div>
+          <p class="boss-note" id="bossNote">Defeat it before the week ends for a bonus chest.</p>
+        </section>
+
+        <nav class="side-nav" aria-label="App sections">
+          <button class="nav-button active" type="button" data-view="questsView">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            Quests
+          </button>
+          <button class="nav-button" type="button" data-view="marketView">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+            Rewards
+          </button>
+          <button class="nav-button" type="button" data-view="rulesView">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path><path d="M9 7h7M9 11h7"></path></svg>
+            Rule Book
+          </button>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="todayLabel"></p>
+            <h2 id="screenTitle">Choose the next small quest.</h2>
+          </div>
+          <div class="top-actions">
+            <button class="icon-button" id="themeButton" type="button" title="Toggle theme" aria-label="Toggle theme">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 7.5A9 9 0 1 1 12 3Z"></path></svg>
+            </button>
+            <button class="icon-button" id="lockButton" type="button" title="Lock" aria-label="Lock Quest Board">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="focus-band" aria-label="Today's focus">
+          <div class="map-art" aria-hidden="true">
+            <svg viewBox="0 0 180 160">
+              <path class="map-land" d="M23 114C34 85 24 54 55 43c24-8 39 16 61 6 26-11 46 6 43 34-4 39-35 59-76 58-32-1-69 0-60-27Z"></path>
+              <path class="map-path" d="M45 112c21-5 19-32 38-35 20-3 25 17 43 8 12-6 17-18 29-20"></path>
+              <circle class="map-pin one" cx="46" cy="112" r="7"></circle>
+              <circle class="map-pin two" cx="84" cy="77" r="7"></circle>
+              <circle class="map-pin three" cx="154" cy="65" r="7"></circle>
+              <path class="map-flag" d="M138 40v37m0-35 26 8-26 8"></path>
+            </svg>
+          </div>
+          <div class="focus-copy">
+            <p class="eyebrow">Focus Quest</p>
+            <h3 id="focusTitle">Add your first task</h3>
+            <p id="focusMeta">Daily tasks become XP, streaks, and boss damage.</p>
+          </div>
+          <button class="primary-button" id="completeFocusButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"></path></svg>
+            Complete
+          </button>
+        </section>
+
+        <section class="view-panel" id="questsView">
+          <div class="workspace-grid">
+            <section class="task-column" aria-label="Daily tasks">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">Today</p>
+                  <h2>Quest Log</h2>
+                </div>
+                <div class="segmented" role="tablist" aria-label="Task filter">
+                  <button class="segment active" type="button" data-filter="active">Active</button>
+                  <button class="segment" type="button" data-filter="all">All</button>
+                  <button class="segment" type="button" data-filter="done">Done</button>
+                </div>
+              </div>
+
+              <form class="entry-form" id="taskForm">
+                <label>
+                  <span>Task</span>
+                  <input id="taskTitle" type="text" maxlength="80" placeholder="Write the next concrete action" required>
+                </label>
+                <div class="form-row">
+                  <label>
+                    <span>Goal</span>
+                    <select id="taskGoal"></select>
+                  </label>
+                  <label>
+                    <span>Difficulty</span>
+                    <select id="taskDifficulty">
+                      <option value="1">Easy</option>
+                      <option value="2">Medium</option>
+                      <option value="3">Hard</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label>
+                    <span>Priority</span>
+                    <select id="taskPriority">
+                      <option value="2">High</option>
+                      <option value="1">Normal</option>
+                      <option value="0">Low</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Estimate</span>
+                    <input id="taskEstimate" type="number" min="5" max="240" step="5" value="25">
+                  </label>
+                </div>
+                <button class="primary-button full" type="submit">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                  Add Quest
+                </button>
+              </form>
+              <div class="task-list" id="taskList" aria-live="polite"></div>
+            </section>
+
+            <section class="goal-column" aria-label="Long term goals">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">Long Term</p>
+                  <h2>Goal Map</h2>
+                </div>
+              </div>
+              <form class="entry-form goal-form" id="goalForm">
+                <label>
+                  <span>Goal</span>
+                  <input id="goalTitle" type="text" maxlength="80" placeholder="Name the long-term outcome" required>
+                </label>
+                <div class="form-row">
+                  <label>
+                    <span>Area</span>
+                    <select id="goalArea">
+                      <option>Career</option>
+                      <option>Health</option>
+                      <option>Learning</option>
+                      <option>Creative</option>
+                      <option>Money</option>
+                      <option>Personal</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Milestones</span>
+                    <input id="goalTarget" type="number" min="1" max="100" value="20">
+                  </label>
+                </div>
+                <button class="secondary-button full" type="submit">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V6a2 2 0 0 1 2-2h11.5"></path><path d="M8 8h8M8 12h7M8 16h5"></path><path d="M18 3v6l2-1 2 1V3"></path></svg>
+                  Add Goal
+                </button>
+              </form>
+              <div class="goal-list" id="goalList" aria-live="polite"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view-panel hidden" id="marketView">
+          <div class="market-layout">
+            <section aria-label="Rewards marketplace">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">Marketplace</p>
+                  <h2>Spend Wallet XP</h2>
+                </div>
+                <div class="wallet-pill"><span id="marketWallet">0</span> XP</div>
+              </div>
+              <div class="category-strip" id="categoryStrip" aria-label="Reward categories"></div>
+              <div class="reward-list" id="rewardList" aria-live="polite"></div>
+            </section>
+            <aside class="loot-panel" aria-label="Recent loot">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Recent Loot</p>
+                  <h2>Claims</h2>
+                </div>
+              </div>
+              <p class="muted rules-note">Cleared automatically at the end of each day.</p>
+              <div id="purchaseList" class="purchase-list"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view-panel hidden" id="rulesView">
+          <div class="rules-layout">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Fair Play</p>
+                <h2>Rule Book</h2>
+              </div>
+            </div>
+            <p class="muted rules-note">Read this before you tap anything. The game only works if the honesty does.</p>
+            <div class="rules-list" id="rulesList">
+              <article class="rule-card">
+                <h3>1. Complete before you check</h3>
+                <p>Only mark a quest done after you have actually finished it in real life, not before.</p>
+              </article>
+              <article class="rule-card">
+                <h3>2. Earn before you spend</h3>
+                <p>Wallet XP can only be spent on rewards you unlocked by completing quests, never adjusted by hand.</p>
+              </article>
+              <article class="rule-card">
+                <h3>3. No backdating quests</h3>
+                <p>Add quests for what you are about to do today, not invented tasks to inflate your XP.</p>
+              </article>
+              <article class="rule-card">
+                <h3>4. One honest claim per reward</h3>
+                <p>Every reward you buy should reflect something you genuinely did or are about to enjoy.</p>
+              </article>
+              <article class="rule-card">
+                <h3>5. Rate difficulty honestly</h3>
+                <p>Set Difficulty and Priority based on real effort, not on how much XP you want to earn.</p>
+              </article>
+              <article class="rule-card">
+                <h3>6. Respect the weekly boss</h3>
+                <p>Don't reopen and redo finished quests just to deal extra damage to the boss.</p>
+              </article>
+              <article class="rule-card">
+                <h3>7. Loot expires daily</h3>
+                <p>Recent Loot clears itself at the end of each day, so redeem or enjoy a reward the same day you claim it.</p>
+              </article>
+              <article class="rule-card">
+                <h3>8. Lock it when you step away</h3>
+                <p>Use the lock button whenever you leave the app so no one can edit your progress for you.</p>
+              </article>
+              <article class="rule-card">
+                <h3>9. A streak only counts if it is real</h3>
+                <p>Streaks track quests completed on the actual day, not batched or completed after the fact.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <template id="taskTemplate">
+      <article class="quest-card">
+        <button class="check-button" type="button" title="Toggle complete" aria-label="Toggle complete">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"></path></svg>
+        </button>
+        <div class="quest-body">
+          <div class="quest-title-row">
+            <h3></h3>
+            <span class="reward-pill"></span>
+          </div>
+          <p></p>
+          <div class="quest-meta"></div>
+        </div>
+        <button class="icon-button danger" type="button" title="Delete quest" aria-label="Delete quest">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path></svg>
+        </button>
+      </article>
+    </template>
+
+    <template id="goalTemplate">
+      <article class="goal-card">
+        <div class="goal-card-top">
+          <div>
+            <span class="area-pill"></span>
+            <h3></h3>
+          </div>
+          <button class="icon-button danger" type="button" title="Delete goal" aria-label="Delete goal">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path></svg>
+          </button>
+        </div>
+        <div class="goal-meter" aria-hidden="true"><span></span></div>
+        <p></p>
+      </article>
+    </template>
+
+    <template id="rewardTemplate">
+      <article class="reward-card">
+        <div class="reward-image" aria-hidden="true"></div>
+        <div class="reward-info">
+          <span class="area-pill"></span>
+          <h3></h3>
+          <p></p>
+        </div>
+        <button class="primary-button" type="button"></button>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>

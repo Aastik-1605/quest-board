@@ -1,0 +1,12 @@
+# Quest Board has no third-party dependencies.
+# It only uses the Python standard library:
+#   http.server, sqlite3, hashlib, hmac, secrets, json, base64, os, random, datetime, pathlib, urllib.parse
+#
+# Requirements:
+#   Python 3.10+
+#
+# This file is kept so the project can be set up with the usual workflow:
+#   python3 -m venv venv
+#   source venv/bin/activate
+#   pip install -r requirements.txt   (no-op, nothing to install)
+#   python3 server.py

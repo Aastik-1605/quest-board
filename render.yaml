@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: quest-board
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python3 server.py"
+
+# Simple, zero-extra-config free deploy. Render's free web services have
+# an ephemeral filesystem, so questboard.db resets whenever the service
+# restarts, redeploys, or spins down from 15 minutes of inactivity. That's
+# an accepted tradeoff here in exchange for zero setup. See CHANGES.md if
+# you ever want real persistence later (Litestream + Cloudflare R2, or a
+# paid Render disk).
